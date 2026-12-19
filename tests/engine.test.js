@@ -1,0 +1,12 @@
+const test=require('node:test'),assert=require('node:assert/strict'),E=require('../docs/engine.js'),fs=require('node:fs');
+const d=E.parseCSV('Date,A,B\n2020-01,100,100\n2020-02,110,90\n2020-03,121,81');
+test('CSV sorts dates and accepts monthly input',()=>{assert.equal(d.rows.length,3);assert.equal(d.monthly,true);assert.equal(d.rows[0].date,'2020-01-01')});
+test('invalid prices and duplicate dates rejected',()=>{assert.throws(()=>E.parseCSV('Date,A,B\n2020-01,0,2\n2020-02,1,2'));assert.throws(()=>E.parseCSV('Date,A,B\n2020-01,1,2\n2020-01,2,2'))});
+test('buy uses revealed quote and fee',()=>{const r=E.newReplay(d,0,1000);E.trade(d,r,0,'buy',500);assert.equal(r.units[0],5);assert.equal(r.cash,499.5);assert.equal(E.value(d,r),999.5);assert.equal(r.trades[0].price,100)});
+test('trade reject excessive cost and selling unowned units',()=>{const r=E.newReplay(d,0,1000);assert.throws(()=>E.trade(d,r,0,'buy',1000));assert.throws(()=>E.trade(d,r,0,'sell',1));assert.equal(r.cash,1000)});
+test('advance marks holdings and never exceeds data',()=>{const r=E.newReplay(d,0,1000);E.trade(d,r,0,'buy',500);E.advance(d,r,1);assert.equal(E.value(d,r),1049.5);E.advance(d,r,20);assert.equal(r.i,2);assert.equal(r.history.length,3)});
+test('sell deducts fee',()=>{const r=E.newReplay(d,0,1000);E.trade(d,r,0,'buy',500);E.advance(d,r);E.trade(d,r,0,'sell',550);assert.equal(r.units[0],0);assert.ok(Math.abs(r.cash-1048.95)<1e-9)});
+test('return extraction honors end date',()=>{assert.deepEqual(E.returns(d,0,1,[0,1]).length,1);assert.ok(Math.abs(E.returns(d,0,1,[0,1])[0][0]-.1)<1e-12)});
+test('sample covariance scaled correctly',()=>{const s=E.stats([[.1,-.1],[-.1,.1],[0,0]],12);assert.ok(Math.abs(s.cov[0][0]-.12)<1e-12);assert.ok(Math.abs(E.correlation(s)[0][1]+1)<1e-12)});
+test('diversification and long-only constraints',()=>{const s=E.stats([[.1,-.1],[-.1,.1],[0,0]],12),o=E.optimize(s);assert.ok(o.min.vol<1e-8);assert.ok(o.points.every(p=>p.weights.every(w=>w>=0)&&Math.abs(p.weights.reduce((a,b)=>a+b,0)-1)<1e-10));assert.equal(o.min.sharpe,null)});
+test('built-in benchmark file has exactly 432 complete observations',()=>{const data=E.parseCSV(fs.readFileSync(__dirname+'/../docs/market.csv','utf8'));assert.deepEqual(data.symbols,['SP500','GOLD']);assert.equal(data.rows.length,432);assert.equal(data.rows[0].date,'1990-01-01');assert.equal(data.rows.at(-1).date,'2025-12-01')});
