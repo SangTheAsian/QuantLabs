@@ -2,3 +2,9 @@ __pycache__/
 .ipynb_checkpoints/
 .env
 node_modules/
+
+# Python local state
+__pycache__/
+*.pyc
+.venv/
+.streamlit/secrets.toml

@@ -82,3 +82,37 @@ npm test
 npm run serve
 ```
 The 44 automated checks cover the earlier apps and new model identities, invalid-input handling, no-look-ahead fit, duration/convexity finite difference, seed reproducibility, scenario P/L, and numerical risk-budget convergence. A browser is required for the UI. The static website is hosted through GitHub Pages from `docs/`.
+
+## Python dashboard suite (Streamlit)
+
+Five original Python-powered dashboards complement the existing fifteen browser labs. Run each independently using Streamlit; all are designed for public Community Cloud deployment from this repository. The site at `docs/` remains unchanged.
+
+| App | Entrypoint | Research workflows |
+|---|---|---|
+| QuantLabs Pro | `quantlabs_pro.py` | Market performance, normalized price history, correlation, long-only candidate allocations and chronological holdout |
+| Equity Research AI | `equity_research_ai.py` | Quarterly financial statements, ratio diagnostics, chronological explainable ridge regression compared to persistence and DCF sensitivity |
+| MacroLens | `macrolens.py` | Monthly CPI, labor, policy rate, Treasury slope, industrial production and a descriptive stress-condition count |
+| AlphaLab | `alphalab.py` | Training leaderboard, prior-observation signals, asset turnover fees, held-out strategy returns and journal |
+| RiskEngine | `riskengine.py` | Historical portfolio VaR/ES, block-bootstrap and lognormal simulations, correlated historical portfolio returns and custom shock contributions |
+
+### Run locally or deploy
+Requires Python 3.12 recommended, and dependencies in root `requirements.txt`.
+
+```bash
+python -m pip install -r requirements.txt
+streamlit run quantlabs_pro.py
+# Repeat for any of the other four entrypoints.
+python -m unittest discover -s tests -p 'test_streamlit*.py'
+npm test
+```
+
+On Streamlit Community Cloud choose repository `SangTheAsian/QuantLabs`, branch `main`, and a separate entrypoint from the table for each app. No secrets or paid market API keys are required. In the hosted version, uploads are sent to the Streamlit server session to calculate the results; do not upload sensitive or private data. The apps do not intentionally persist uploads. CSV exports contain calculated data, and inputs are not shared across apps by the app code.
+
+### Data and limitations
+- **Prices:** The earlier monthly-average historical benchmark CSV, 1990–2025, or uploaded aligned positive prices in the format `Date,ASSET_A,ASSET_B`. Choose the correct frequency; monthly price proxies are not executable closing quotes or total returns. No live brokerage, trading, or personal advice.
+- **Equity:** the built-in issuer is fictional. Upload a single company's complete consecutive quarter data with `Date,revenue,gross_profit,operating_income,net_income,cash_from_operations,capex,assets,liabilities`; use consistent currency units and positive capex amounts. Ridge regression predicts one-quarter operating margin and uses only chronological training targets, compares against persistence and reports test MAE; no language-model or SEC live-ingestion claim. DCF uses separately editable unlevered FCF assumptions.
+- **Macro:** the default teaching scenario is generated, not actual US data. Choose the FRED source in the app for public monthly CSV retrieval of CPIAUCSL, UNRATE, FEDFUNDS, GS10, GS2 and INDPRO (when available), or upload a full aligned monthly CSV with those columns. FRED sources are linked in the interface; data are revised and not point-in-time vintages. The condition count is not a forecast or calibrated recession probability.
+- **Alpha:** training selects sample Sharpe on a common period; held-out returns begin from fresh cash. Fees approximate turnover on gross asset weights; cash earns zero. No claim of future investment performance.
+- **Risk:** annualization and scenario horizon depend on the selected data frequency. VaR and tail mean use signed losses with empirical finite-sample definitions; terminal simulation is conditioned on a past sample, not a validated forecast. Assumes constant rebalanced capital weights. No real execution.
+
+Research models and UI live in `streamlit_apps/`, with automated numerical and Streamlit AppTest checks in `tests/`. The earlier browser labs keep their own deterministic JavaScript tests.
