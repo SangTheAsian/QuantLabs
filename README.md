@@ -1,9 +1,9 @@
-# QuantLabs — Market Time Machine + Portfolio Optimizer
+# QuantLabs — quantitative finance research platform
 
-Two browser-based educational finance research projects. This is **not** investment advice, an actual execution system, or a live data service.
+Fifteen browser-based educational finance research applications, three reproducible Python notebooks, and deterministic model tests. This is **not** investment advice, an actual execution system, or a live data service.
 
 ## Quick start
-Open the hosted website (when deployed) or run `python -m http.server 8000 --directory docs` and open http://localhost:8000. No API keys or installation are needed to use the hosted application. The static site holds the imported data and replay account in the current tab's memory; export the journal before closing or reloading.
+Open the [hosted project directory](https://sangtheasian.github.io/QuantLabs/) or run `python -m http.server 8000 --directory docs` and open http://localhost:8000. No API keys or installation are needed to use the hosted application. The static site holds the imported data and replay account in the current tab's memory; export the journal before closing or reloading.
 
 ### Market Time Machine
 Select a starting observation and virtual cash, then use Next period. All displayed series, returns and portfolio values stop at the current observation. Buy/sell fractional proxy units at the currently revealed value, with a 0.1% model fee. No real trades. The built-in data are monthly-average benchmark observations, not historical executable closing prices; the replay treats an observation as known after its month has ended. Compare against the first asset's **price** change, not its total return. Cash earns no interest. The optional CSV import supports one aligned panel of 2–12 assets (up to 20,000 observations); dates are sorted, and missing, duplicate, and nonpositive entries are rejected. Provide adjusted prices suited to the research question and ensure the data may be used. The browser does not fetch live prices or validate third-party data provenance.
@@ -47,4 +47,38 @@ GitHub Pages: deploy the main branch from the /docs directory. For Streamlit or 
 - **QuantBacktest** (`docs/backtest.html`): historical price-only strategy evaluation using a trailing moving average, winner-take-all momentum with a cash option, equal-weight rebalancing, and buy-and-hold. All signal weights use values through a revealed observation only; realized returns come from the following observation. Transaction costs are approximated by gross asset turnover times fee rate. Benchmarks exclude fees, dividends, cash interest, and financing. No future return is used for current signals; monthly averages are not actual executable quotes. Custom CSV is processed locally.
 - **Monte Carlo Risk Lab** (`docs/risk.html`): reproducible lognormal geometric Brownian motion (explicit hypothetical arithmetic drift and annual volatility) or historical moving-block bootstrap of monthly benchmark returns using constant asset weights. End-of-month contributions; percentile fan, terminal histogram, loss probability relative to contributed capital, terminal shortfall VaR and expected shortfall. No taxes, fees, inflation, or promise of performance. Bootstrap samples overlapping contiguous historical blocks, not subsequent real outcomes; it depends on selected historical data and cannot generate events outside the historical single-period return range.
 - **Research notebook** (`research/AdvancedResearch.ipynb`): independent Python examples for option-pricing parity, payoff curves, chronological signal testing, and seeded scenario distributions. NumPy's random generator differs from the browser; simulation percentiles need not match exactly. Run in Colab or Jupyter after uploading market.csv.
-- **Tests**: `npm test` runs all 24 deterministic engine checks. Published interface is static. These research applications are distinct from real brokerage/trading platforms.
+- **Tests**: `npm test` runs the original and expanded deterministic engine checks. Published interface is static. These research applications are distinct from real brokerage/trading platforms.
+
+
+## QuantLabs v3 — applied research
+
+The [project directory](https://sangtheasian.github.io/QuantLabs/) groups all fifteen research apps, with category filters and text search; the five earlier apps remain available. The original market workspace now lives at `docs/market.html` (direct optimizer access: `market.html?tab=optimizer`).
+
+| Lab | Input | Output |
+|---|---|---|
+| [Factor Investing Engine](https://sangtheasian.github.io/QuantLabs/lab.html?lab=factor) | Editable fictional company cross-section, factor weights | Standardized value, quality, momentum, and inverse-volatility composite ranks |
+| [Financial Statement Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=statements) | Hypothetical annual statement line items | Gross, operating, net and FCF margins; balance-sheet ratios |
+| [DCF Valuation Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=dcf) | Forecast FCF, WACC, permanent growth, debt/cash, shares | Enterprise and equity value; a 5×5 per-share sensitivity grid |
+| [Fixed Income Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=bond) | Face, coupon, yield, maturity, payment frequency and yield shock | Coupon-date price, Macaulay and modified duration, DV01, convexity and repricing |
+| [Yield Curve Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=curve) | Hypothetical annual-compounded spot yields | Adjacent implied forward rates, discounts, parallel shift and maturity twist |
+| [Order Book Simulator](https://sangtheasian.github.io/QuantLabs/lab.html?lab=orderbook) | Seeded synthetic depth, midpoint, spread, side and market order size | Displayed bids/asks, price-priority fills, VWAP and unfilled size |
+| [Pairs Research Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=pairs) | Historical aligned prices or imported CSV | Rolling prior-window log-price OLS fit and next-observation residual z-score |
+| [Volatility & Tail Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=volatility) | Historical aligned prices or imported CSV | Rolling annualized dispersion, drawdown, empirical one-period quantile and tail mean |
+| [Portfolio Stress Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=stress) | Four long-only asset-class weights and specified simple shocks | Hypothetical weighted change, ending value and P/L contributions |
+| [Risk Parity Lab](https://sangtheasian.github.io/QuantLabs/lab.html?lab=parity) | Aligned trailing historical prices or imported CSV | Sample covariance, iterative equal-risk-contribution weights and equal-weight comparison |
+
+All ten new apps include adjustable inputs, output charts, results tables, CSV export and transparent limitations. No external API, brokerage connection, personal account, or credentials are used. The factor input is a cross-sectional snapshot, not a historical point-in-time factor dataset. Statement analysis uses manually entered numbers, not an AI filing reader. DCF inputs are unlevered FCF, rates expressed in percent, dollars in millions and share count in millions. The bond calculation excludes accrued interest and issuer/default risk. The spot curve uses hypothetical zero rates; the order book is synthetic. Pairs is diagnostic, not a cointegration test or a trading strategy. Tail risk is a historical sample measure. Stress outcomes are not assigned probabilities. Risk parity is in-sample and may fail for ill-conditioned covariance estimates. For model sources see [FINRA duration](https://syndication.finra.org/content/duration-what-interest-rate-hike-could-do-your-bond-portfolio), [FRED 10y–2y spread](https://fred.stlouisfed.org/series/T10Y2Y), [CME order-book liquidity methodology](https://www.cmegroup.com/education/articles-and-reports/understanding-the-cme-liquidity-tool-methodology).
+
+### Research notebooks
+- [Portfolio research](research/QuantLabs.ipynb)
+- [Advanced derivatives, backtesting and simulation](research/AdvancedResearch.ipynb)
+- [Applied quantitative methods](research/AppliedResearch.ipynb), ten independent examples in Python (NumPy, pandas, Matplotlib); uses a local copy of the historical CSV when supplied and otherwise the public GitHub copy.
+
+The [research library](https://sangtheasian.github.io/QuantLabs/research.html) links to source notebooks and Google Colab. Notebooks are educational demonstrations: browser and notebook implementations can use different algorithms, seeds and rounding.
+
+### Test and run
+```sh
+npm test
+npm run serve
+```
+The 44 automated checks cover the earlier apps and new model identities, invalid-input handling, no-look-ahead fit, duration/convexity finite difference, seed reproducibility, scenario P/L, and numerical risk-budget convergence. A browser is required for the UI. The static website is hosted through GitHub Pages from `docs/`.

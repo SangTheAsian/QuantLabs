@@ -1,0 +1,6 @@
+'use strict';
+const $=id=>document.getElementById(id),catalog=QuantCatalog,groups=['All',...new Set(catalog.map(x=>x[2]))];let category='All';
+function node(tag,text,cls){const x=document.createElement(tag);if(text)x.textContent=text;if(cls)x.className=cls;return x;}
+function render(){const term=$('search').value.trim().toLowerCase();const filtered=catalog.filter(r=>(category==='All'||r[2]===category)&&r.slice(1,5).join(' ').toLowerCase().includes(term));$('cards').replaceChildren();$('empty').hidden=filtered.length>0;for(const [id,title,group,desc,type,href] of filtered){const a=node('a',null,'lab-card');a.href=href;a.dataset.group=group;const symbol=node('div',null,'card-symbol');symbol.setAttribute('aria-hidden','true');for(let i=0;i<5;i++)symbol.append(node('i'));const bottom=node('div',null,'bottom');bottom.append(node('span',type,'tag'),node('strong','Open lab →'));a.append(symbol,node('span',group,'tag'),node('h3',title),node('p',desc),bottom);$('cards').append(a);}}
+for(const group of groups){const b=node('button',group);b.type='button';b.setAttribute('aria-pressed',String(group===category));b.onclick=()=>{category=group;[...$('filters').children].forEach(x=>x.setAttribute('aria-pressed',String(x===b)));render();};$('filters').append(b);}
+$('search').oninput=render;$('lab-count').textContent=catalog.length;render();
